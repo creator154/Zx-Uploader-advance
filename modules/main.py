@@ -31,9 +31,9 @@ from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 # Keep API_ID, API_HASH and BOT_TOKEN configured in vars.py / Heroku Config Vars.
 bot = Client(
     "bot",
-    api_id=API_ID,
-    api_hash=API_HASH,
-    bot_token=BOT_TOKEN
+    api_id=37721193,
+    api_hash="ed5cbbc0e14a777e1b2deb0c3f763874",
+    bot_token="9021682639:AAHrcYxeOCH9AUSQdNDyhv9sxvW7IYxcn4g"
 )
 
 my_name = "ZX"
