@@ -659,3 +659,5 @@ async def txt_handler(bot: Client, m: Message):
 
     except Exception as e:
         await m.reply_text(f"Downloading interrupted: {e}")
+if __name__ == "__main__":
+    asyncio.run(main())
