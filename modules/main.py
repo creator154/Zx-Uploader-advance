@@ -27,12 +27,13 @@ from pyrogram.types.messages_and_media import message
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 
-# Initialize the bot
+# Initialize the bot using the credentials from vars.py
+# Keep API_ID, API_HASH and BOT_TOKEN configured in vars.py / Heroku Config Vars.
 bot = Client(
     "bot",
-    api_id=37721193,
-    api_hash="ed5cbbc0e14a777e1b2deb0c3f763874",
-    bot_token="9021682639:AAGNyMVtYbJq9K4iVqYGLjDWxVfpYLgyMZ8"
+    api_id=API_ID,
+    api_hash=API_HASH,
+    bot_token=BOT_TOKEN
 )
 
 my_name = "ZX"
@@ -88,6 +89,7 @@ class Data:
 # Define the start command handler
 @bot.on_message(filters.command("start"))
 async def start(client: Client, msg: Message):
+    print(f"Received /start from user_id={msg.from_user.id if msg.from_user else 'unknown'}", flush=True)
     user = await client.get_me()
     mention = user.mention
     start_message = await client.send_message(
@@ -580,51 +582,54 @@ async def txt_handler(bot: Client, m: Message):
                 cc1 = f'**🏷️ Iɴᴅᴇx ID: {str(count).zfill(3)}.\n\n📑Tɪᴛʟᴇ: {name1} .pdf\n\n<pre><code>📚 𝗕ᴀᴛᴄʜ: {b_name}</code></pre>\n\n📥 Uᴘʟᴏᴀᴅ Bʏ : </b> {CR}\n\n<pre><code>━━━━━✦𝗭𝗫✦━━━━━</code></pre>'
                     
                 
-                if "drive" in url:
-                    try:
+                try:
+                    if "drive" in url:
                         ka = await helper.download(url, name)
-                        copy = await bot.send_document(chat_id=m.chat.id,document=ka, caption=cc1)
-                        count+=1
-                        os.remove(ka)
-                        time.sleep(1)
-                    except FloodWait as e:
-                        await m.reply_text(str(e))
-                        time.sleep(e.x)
-                        continue
-
-                elif ".pdf" in url:
-                    try:
-                        await asyncio.sleep(4)
-                        url = url.replace(" ", "%20")
-                        scraper = cloudscraper.create_scraper()
-                        response = scraper.get(url)
-
-                        if response.status_code == 200:
-                            with open(f'{name}.pdf', 'wb') as file:
-                                file.write(response.content)
-
-                            await asyncio.sleep(4)
-                            copy = await bot.send_document(
+                        try:
+                            await bot.send_document(
                                 chat_id=m.chat.id,
-                                document=f'{name}.pdf',
+                                document=ka,
                                 caption=cc1
                             )
                             count += 1
-                        else:
-                            await m.reply_text(
-                                f"Failed to download PDF: {response.status_code} {response.reason}"
+                        finally:
+                            if os.path.exists(ka):
+                                os.remove(ka)
+                        await asyncio.sleep(1)
+
+                    elif ".pdf" in url.lower():
+                        pdf_path = f"{name}.pdf"
+                        try:
+                            await asyncio.sleep(4)
+                            pdf_url = url.replace(" ", "%20")
+                            scraper = cloudscraper.create_scraper()
+                            response = scraper.get(pdf_url, timeout=60)
+
+                            if response.status_code != 200:
+                                await m.reply_text(
+                                    f"Failed to download PDF: {response.status_code} {response.reason}"
+                                )
+                                continue
+
+                            with open(pdf_path, "wb") as pdf_file:
+                                pdf_file.write(response.content)
+
+                            await bot.send_document(
+                                chat_id=m.chat.id,
+                                document=pdf_path,
+                                caption=cc1
                             )
+                            count += 1
+                        except FloodWait as e:
+                            await m.reply_text(str(e))
+                            await asyncio.sleep(e.value)
+                            continue
+                        finally:
+                            if os.path.exists(pdf_path):
+                                os.remove(pdf_path)
 
-                    except FloodWait as e:
-                        await m.reply_text(str(e))
-                        await asyncio.sleep(e.value)
-                        continue
-                    finally:
-                        if os.path.exists(f'{name}.pdf'):
-                            os.remove(f'{name}.pdf')
-
-                else:
-                    Show = f"""❊━━━⟱ 🚀𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝𝐢𝐧𝐠🚀 ⟱━━━❊
+                    else:
+                        Show = f"""❊━━━⟱ 🚀𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝𝐢𝐧𝐠🚀 ⟱━━━❊
 
 📄 𝐓𝐢𝐭𝐥𝐞 » `{name}`
 
@@ -634,20 +639,29 @@ async def txt_handler(bot: Client, m: Message):
 
 😎 𝐂𝐨𝐧𝐭𝐚𝐜𝐭 𝐌𝐲 𝐁𝐨𝐬𝐬 » @HeySumit
 """
-                    prog = await m.reply_text(Show)
+                        prog = await m.reply_text(Show)
+                        try:
+                            res_file = await helper.download_video(url, cmd, name)
+                            await prog.delete(True)
+                            await helper.send_vid(
+                                bot, m, cc, res_file, thumb, name, prog
+                            )
+                            count += 1
+                            await asyncio.sleep(1)
+                        except Exception:
+                            try:
+                                await prog.delete(True)
+                            except Exception:
+                                pass
+                            raise
 
-                    try:
-                        res_file = await helper.download_video(url, cmd, name)
-                        filename = res_file
-                        await prog.delete(True)
-                        await helper.send_vid(
-                            bot, m, cc, filename, thumb, name, prog
-                        )
-                        count += 1
-                        await asyncio.sleep(1)
-                    except Exception:
-                        await prog.delete(True)
-                        raise
+                except Exception as e:
+                    await m.reply_text(
+                        f"⌘ 𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝𝐢𝐧𝐠 𝐈𝐧𝐭𝐞𝐫𝐮𝐩𝐭𝐞𝐝\\n\\n"
+                        f"⌘ 𝐍𝐚𝐦𝐞 » {name}\\n"
+                        f"⌘ 𝐋𝐢𝐧𝐤 » `{url}`"
+                    )
+                    continue
 
             except Exception as e:
                 await m.reply_text(
@@ -657,7 +671,10 @@ async def txt_handler(bot: Client, m: Message):
                 )
                 continue
 
+        await m.reply_text("𝐄𝐕𝐄𝐑𝐘𝐓𝐇𝐈𝐍𝐆 𝐈𝐒 𝐃𝐎𝐍𝐄 ☑️ ")
     except Exception as e:
-        await m.reply_text(f"Downloading interrupted: {e}")
+        await m.reply_text(f"An error occurred: {e}")
+
+
 if __name__ == "__main__":
     asyncio.run(main())
