@@ -298,7 +298,7 @@ async def txt_handler(bot: Client, m: Message):
              #url = f"https://anonymouspwplayeerr-f2fc1874fd80.herokuapp.com/pw?url={url}&token={pw_token}"
             #url = f"https://madxapi-d0cbf6ac738c.herokuapp.com/{id}/master.m3u8?token={raw_text4}"
             elif"d1d34p8vz63oiq" in url or "sec1.pw.live" in url:
-             url = f"https://anonymouspwplayeerr-f2fc1874fd80.herokuapp.com/pw?url={url}&token={pw_token}"
+             url = f"https://anonymouspwplayeerr-f2fc1874fd80.herokuapp.com/pw?url={url}&token={raw_text4}"
                      
                                                          
             name1 = links[i][0].replace("\t", "").replace(":", "").replace("/", "").replace("+", "").replace("#", "").replace("|", "").replace("@", "").replace("*", "").replace(".", "").replace("https", "").replace("http", "").strip()
