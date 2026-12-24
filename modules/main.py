@@ -676,5 +676,17 @@ async def txt_handler(bot: Client, m: Message):
         await m.reply_text(f"An error occurred: {e}")
 
 
+async def main():
+    if WEBHOOK:
+        app_runner = web.AppRunner(await web_server())
+        await app_runner.setup()
+        site = web.TCPSite(app_runner, "0.0.0.0", PORT)
+        await site.start()
+        print(f"Web server started on port {PORT}")
+
+    await start_bot()
+    await idle()
+    await stop_bot()
+
 if __name__ == "__main__":
     asyncio.run(main())
