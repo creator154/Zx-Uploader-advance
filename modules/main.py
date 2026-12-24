@@ -33,7 +33,7 @@ bot = Client(
     "bot",
     api_id=37721193,
     api_hash="ed5cbbc0e14a777e1b2deb0c3f763874",
-    bot_token="8705748653:AAFhanxfjiAri12lBJ3lBgglCcjU8WA0y1M"
+    bot_token="8705748653:AAHVoj2pQq-u79cE_MjeqVXnFQvKPLKqprc"
 )
 
 my_name = "ZX"
