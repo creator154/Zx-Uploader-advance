@@ -1,5 +1,5 @@
-pyrogram
-pyromod
+pyrofork
+pyromod==1.5
 tgcrypto
 requests
 aiohttp
