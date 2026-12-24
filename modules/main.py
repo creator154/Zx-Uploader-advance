@@ -14,12 +14,12 @@ import core as helper
 from utils import progress_bar
 from vars import API_ID, API_HASH, BOT_TOKEN
 from aiohttp import ClientSession
-from pyromod import listen
+from pyromod import Client
 from subprocess import getstatusoutput
 from pytube import YouTube
 from aiohttp import web
 
-from pyrogram import Client, filters, idle
+from pyrogram import filters, idle
 from pyrogram.types import Message
 from pyrogram.errors import FloodWait
 from pyrogram.errors.exceptions.bad_request_400 import StickerEmojiInvalid
