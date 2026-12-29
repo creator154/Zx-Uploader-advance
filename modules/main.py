@@ -82,6 +82,23 @@ def brightcove_auth():
     return token if token.startswith("bcov_auth=") else "bcov_auth=" + token
 
 
+async def download_checked(download_url, command, output_name):
+    """Run yt-dlp and fail before any later media processing if no file exists."""
+    process = await asyncio.to_thread(
+        subprocess.run,
+        command,
+        shell=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    output_path = f"{output_name}.mp4"
+    if process.returncode != 0 or not os.path.isfile(output_path):
+        detail = (process.stderr or process.stdout or "yt-dlp returned no output")[-1800:]
+        raise RuntimeError(f"Video download failed: {detail}")
+    return output_path
+
+
 # Define aiohttp routes
 routes = web.RouteTableDef()
 
@@ -416,7 +433,7 @@ async def txt_handler(bot: Client, m: Message):
 
 <blockquote>━━━━━━━✦𝗭𝗫✦━━━━━━━</blockquote>"""
                     prog = await m.reply_text(Show)
-                    res_file = await helper.download_video(url, cmd, name)
+                    res_file = await download_checked(url, cmd, name)
                     filename = res_file
                     await prog.delete(True)
                     await helper.send_vid(bot, m, cc, filename, thumb, name, prog)
@@ -646,7 +663,7 @@ async def txt_handler(bot: Client, m: Message):
 """
                         prog = await m.reply_text(Show)
                         try:
-                            res_file = await helper.download_video(url, cmd, name)
+                            res_file = await download_checked(url, cmd, name)
                             await prog.delete(True)
                             await helper.send_vid(
                                 bot, m, cc, res_file, thumb, name, prog
