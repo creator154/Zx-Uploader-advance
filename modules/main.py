@@ -48,10 +48,11 @@ cookies_file_path = os.getenv(
 SUMIT_DOWNLOAD_API = "https://sumit-v2-3290d321772c.herokuapp.com/download"
 
 
-def sumit_api_url(url, quality):
+def sumit_api_url(url, quality, pw_token):
     return SUMIT_DOWNLOAD_API + "?" + urllib.parse.urlencode({
         "mpd_url": url,
-        "quality": str(quality or "480")
+        "quality": str(quality or "480"),
+        "pw_token": str(pw_token or "")
     })
 
 
@@ -250,7 +251,13 @@ async def txt_handler(bot: Client, m: Message):
     else:
         CR = raw_text3
 
-    # /baby no longer needs to ask for a PW account token.
+    await editable.edit(
+        "**Enter Your PW Token for authorized MPD URL**"
+    )
+    input4: Message = await bot.listen(editable.chat.id)
+    raw_text4 = (input4.text or "").strip()
+    await input4.delete(True)
+
     await editable.edit("Now send the **Thumb url**\n**Eg :** ``\n\nor Send `no`")
     input6 = message = await bot.listen(editable.chat.id)
     raw_text6 = input6.text
@@ -294,7 +301,7 @@ async def txt_handler(bot: Client, m: Message):
             ):
                 # Encode the original URL as one parameter so childId, parentId,
                 # and any provider-issued query parameters remain intact.
-                url = sumit_api_url(url, raw_text2)
+                url = sumit_api_url(url, raw_text2, raw_text4)
 
             name1 = links[i][0].replace("\t", "").replace(":", "").replace("/", "").replace("+", "").replace("#", "").replace("|", "").replace("@", "").replace("*", "").replace(".", "").replace("https", "").replace("http", "").strip()
             name = f'{str(count).zfill(3)}) {name1[:60]} {my_name}'
