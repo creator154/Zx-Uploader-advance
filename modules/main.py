@@ -48,7 +48,20 @@ cookies_file_path = os.getenv(
 SUMIT_DOWNLOAD_API = "https://sumit-v2-3290d321772c.herokuapp.com/download"
 
 
+def normalize_pw_media_url(url):
+    """Repair PW links where query parameters were joined with '&' after MPD."""
+    if not isinstance(url, str):
+        return url
+    # A valid URL already has '?' before its query. Repair only the common
+    # malformed master.mpd&parentId... form.
+    marker = re.search(r"\.mpd&(?=[A-Za-z_][A-Za-z0-9_-]*=)", url, re.IGNORECASE)
+    if marker and "?" not in url[marker.start():marker.end()]:
+        return url[:marker.start() + 4] + "?" + url[marker.start() + 5:]
+    return url
+
+
 def sumit_api_url(url, quality, pw_token):
+    url = normalize_pw_media_url(url)
     return SUMIT_DOWNLOAD_API + "?" + urllib.parse.urlencode({
         "mpd_url": url,
         "quality": str(quality or "480"),
@@ -277,6 +290,7 @@ async def txt_handler(bot: Client, m: Message):
 
             Vxy = links[i][1].replace("file/d/","uc?export=download&id=").replace("www.youtube-nocookie.com/embed", "youtu.be").replace("?modestbranding=1", "").replace("/view?usp=sharing","")
             url = "https://" + Vxy
+            url = normalize_pw_media_url(url)
             if "visionias" in url:
                 async with ClientSession() as session:
                     async with session.get(url, headers={'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9', 'Accept-Language': 'en-US,en;q=0.9', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive', 'Pragma': 'no-cache', 'Referer': 'http://www.visionias.in/', 'Sec-Fetch-Dest': 'iframe', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'cross-site', 'Upgrade-Insecure-Requests': '1', 'User-Agent': 'Mozilla/5.0 (Linux; Android 12; RMX2121) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Mobile Safari/537.36', 'sec-ch-ua': '"Chromium";v="107", "Not=A?Brand";v="24"', 'sec-ch-ua-mobile': '?1', 'sec-ch-ua-platform': '"Android"',}) as resp:
